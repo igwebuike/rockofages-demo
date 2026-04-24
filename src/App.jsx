@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useEffect, useMemo, useState } from "react";
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
 const COMPANY_EMAIL = "operations@datastruma.com";
 
 const defaultCustomers = [
@@ -9,15 +10,15 @@ const defaultCustomers = [
     name: "Queen Esther Trading LLC",
     email: "operations@queenesthertrading.com",
     destination: "Dubai",
-    goodsType: "Fashion Items"
+    goodsType: "Fashion Items",
   },
   {
     id: 2,
     name: "Aisha General Goods",
     email: "aisha@goodsmail.com",
     destination: "Nigeria",
-    goodsType: "General Cargo"
-  }
+    goodsType: "General Cargo",
+  },
 ];
 
 const rates = {
@@ -25,7 +26,7 @@ const rates = {
   Nigeria: 12.0,
   Ghana: 11.2,
   Kenya: 11.8,
-  SaudiArabia: 11.4
+  SaudiArabia: 11.4,
 };
 
 const initialTracking = [
@@ -34,7 +35,7 @@ const initialTracking = [
   { id: 3, label: "Flight departed", time: "01:40 AM", done: true },
   { id: 4, label: "Arrival scan", time: "07:55 AM", done: true },
   { id: 5, label: "Customs cleared", time: "02:20 PM", done: true },
-  { id: 6, label: "Out for delivery", time: "10:00 AM", done: false }
+  { id: 6, label: "Out for delivery", time: "10:00 AM", done: false },
 ];
 
 const initialIssues = [
@@ -45,7 +46,7 @@ const initialIssues = [
     issue: "1 carton missing after arrival",
     lastSeen: "Dubai Sorting Hub",
     status: "Investigating",
-    updatedAt: new Date().toLocaleTimeString()
+    updatedAt: new Date().toLocaleTimeString(),
   },
   {
     id: "MIS-1002",
@@ -54,8 +55,8 @@ const initialIssues = [
     issue: "Parcel delayed after customs",
     lastSeen: "Nairobi Customs Desk",
     status: "Customer Updated",
-    updatedAt: new Date().toLocaleTimeString()
-  }
+    updatedAt: new Date().toLocaleTimeString(),
+  },
 ];
 
 const tabs = [
@@ -65,7 +66,7 @@ const tabs = [
   { key: "missing", label: "Missing Goods" },
   { key: "documents", label: "Document Upload" },
   { key: "chat", label: "AI Assistant" },
-  { key: "scenario", label: "Scenario Builder" }
+  { key: "scenario", label: "Scenario Builder" },
 ];
 
 export default function App() {
@@ -116,8 +117,8 @@ export default function App() {
   const [chatMessages, setChatMessages] = useState([
     {
       role: "assistant",
-      text: "Welcome to the Datastruma logistics assistant. I can calculate charges, prepare invoice text, explain shipment status, process uploaded documents, and log missing-goods cases."
-    }
+      text: "Welcome to the Datastruma logistics assistant. I can help with shipping charges, invoice summaries, shipment updates, uploaded documents, and missing-goods workflows.",
+    },
   ]);
 
   const [scenario, setScenario] = useState({
@@ -127,10 +128,9 @@ export default function App() {
       "Manual charge calculation, invoice delays, repeated customer follow-ups, missing-goods handling, and limited visibility across logistics operations.",
     outcome:
       "Faster quoting, cleaner invoicing, customer self-service, document processing, and better issue handling.",
-    heroTitle:
-      "Logistics operations, customer support, invoicing, and document processing in one connected workspace",
+    heroTitle: "Logistics operations in one connected workspace",
     heroText:
-      "A Datastruma-powered operations layer for quoting, invoicing, shipment tracking, AI assistance, document upload, and missing-goods resolution."
+      "A Datastruma-powered workspace for quotes, shipment tracking, invoicing, document upload, and customer support.",
   });
 
   useEffect(() => {
@@ -158,7 +158,7 @@ export default function App() {
             ? {
                 ...event,
                 done: true,
-                time: new Date().toLocaleTimeString()
+                time: new Date().toLocaleTimeString(),
               }
             : event
         )
@@ -182,7 +182,7 @@ export default function App() {
       { label: "Active Shipments", value: "148" },
       { label: "Open Issues", value: String(issues.length) },
       { label: "Customers Saved", value: String(customers.length) },
-      { label: "Documents Processed", value: String(uploadedFiles.length) }
+      { label: "Documents Processed", value: String(uploadedFiles.length) },
     ];
   }, [issues.length, customers.length, uploadedFiles.length]);
 
@@ -198,7 +198,7 @@ export default function App() {
       name: newCustomerName.trim(),
       email: newCustomerEmail.trim(),
       destination,
-      goodsType
+      goodsType,
     };
 
     setCustomers((prev) => [newCustomer, ...prev]);
@@ -215,7 +215,7 @@ export default function App() {
       destination,
       goodsType,
       weight: Number(weight || 0),
-      ...quoteValues
+      ...quoteValues,
     });
   }
 
@@ -232,17 +232,17 @@ export default function App() {
       destination,
       goodsType,
       weight,
-      ...quoteValues
+      ...quoteValues,
     };
 
     try {
       setInvoiceSending(true);
       setInvoiceStatus("");
 
-      const response = await fetch("/api/send-invoice", {
+      const response = await fetch(`${API_BASE}/api/send-invoice`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(invoicePayload)
+        body: JSON.stringify(invoicePayload),
       });
 
       const data = await response.json();
@@ -253,7 +253,9 @@ export default function App() {
 
       setInvoiceStatus(`Invoice processed successfully for ${invoiceEmail}.`);
       addChat(
-        `Invoice processed for ${invoiceEmail}. Total amount is $${quoteValues.total.toFixed(2)}.`,
+        `Invoice processed for ${invoiceEmail}. Total amount is $${quoteValues.total.toFixed(
+          2
+        )}.`,
         "assistant"
       );
     } catch (error) {
@@ -274,9 +276,9 @@ export default function App() {
       setUploadingFile(true);
       setUploadStatus("");
 
-      const response = await fetch("/api/upload-doc", {
+      const response = await fetch(`${API_BASE}/api/upload-doc`, {
         method: "POST",
-        body: formData
+        body: formData,
       });
 
       const data = await response.json();
@@ -318,14 +320,14 @@ export default function App() {
       trackingId,
       quoteValues,
       currentIssues: issues,
-      uploadedFiles: uploadedFiles.map((file) => file.filename)
+      uploadedFiles: uploadedFiles.map((file) => file.filename),
     };
 
     try {
-      const response = await fetch("/api/gemini", {
+      const response = await fetch(`${API_BASE}/api/gemini`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: msg, context })
+        body: JSON.stringify({ message: msg, context }),
       });
 
       const data = await response.json();
@@ -350,7 +352,7 @@ export default function App() {
       issue: issueText,
       lastSeen: issueLocation,
       status: "Investigating",
-      updatedAt: new Date().toLocaleTimeString()
+      updatedAt: new Date().toLocaleTimeString(),
     };
 
     setIssues((prev) => [newCase, ...prev]);
@@ -363,7 +365,7 @@ export default function App() {
           ? {
               ...item,
               status,
-              updatedAt: new Date().toLocaleTimeString()
+              updatedAt: new Date().toLocaleTimeString(),
             }
           : item
       )
@@ -373,8 +375,8 @@ export default function App() {
   function applyScenario() {
     setScenario((prev) => ({
       ...prev,
-      heroTitle: `${prev.businessName} operations, customer support, invoicing, and document processing in one connected workspace`,
-      heroText: `${prev.problem} This workspace supports ${prev.industry.toLowerCase()} teams with quoting, invoicing, tracking, uploaded-document processing, and AI-assisted issue handling.`
+      heroTitle: `${prev.businessName} operations in one connected workspace`,
+      heroText: `A Datastruma-powered workspace for ${prev.industry.toLowerCase()} teams handling quoting, invoicing, shipment tracking, uploaded documents, and customer support.`,
     }));
   }
 
@@ -982,7 +984,7 @@ export default function App() {
                         "Calculate 10kg to Dubai",
                         "Prepare invoice summary",
                         "Where is shipment ROA-DXB-20481?",
-                        "Summarize the uploaded document"
+                        "Summarize the uploaded document",
                       ].map((reply) => (
                         <button
                           key={reply}
@@ -1101,9 +1103,11 @@ function localAssistantFallback(message, context) {
   if (lower.includes("calculate") || lower.includes("kg") || lower.includes("charge")) {
     return `For ${weight}kg going to ${destination}, the rate is $${quoteValues.rate.toFixed(
       2
-    )} per kg. Base shipping is $${quoteValues.subtotal.toFixed(2)}. Handling is $${quoteValues.handling.toFixed(
+    )} per kg. Base shipping is $${quoteValues.subtotal.toFixed(
       2
-    )}. VAT is $${quoteValues.vat.toFixed(2)}. Total is $${quoteValues.total.toFixed(2)}.`;
+    )}. Handling is $${quoteValues.handling.toFixed(2)}. VAT is $${quoteValues.vat.toFixed(
+      2
+    )}. Total is $${quoteValues.total.toFixed(2)}.`;
   }
 
   if (lower.includes("invoice")) {
@@ -1112,7 +1116,11 @@ function localAssistantFallback(message, context) {
     )}. Customer email on file is ${context.customerEmail}.`;
   }
 
-  if (lower.includes("tracking") || lower.includes(trackingId.toLowerCase()) || lower.includes("where is")) {
+  if (
+    lower.includes("tracking") ||
+    lower.includes(trackingId.toLowerCase()) ||
+    lower.includes("where is")
+  ) {
     return `Shipment ${trackingId} is active. Latest status shows arrival completed and dispatch progressing.`;
   }
 
@@ -1120,7 +1128,12 @@ function localAssistantFallback(message, context) {
     return "A missing-goods case can be created from the Missing Goods tab with shipment ID, customer name, and last known location.";
   }
 
-  if (lower.includes("document") || lower.includes("receipt") || lower.includes("pdf") || lower.includes("excel")) {
+  if (
+    lower.includes("document") ||
+    lower.includes("receipt") ||
+    lower.includes("pdf") ||
+    lower.includes("excel")
+  ) {
     return "Upload the document in the Document Upload tab first. Once processed, the AI assistant can answer questions about it during this session.";
   }
 
